@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useState, useRef, use } from "react";
 import { useRealtimeRun } from "@trigger.dev/react-hooks";
 import Link from "next/link";
 import { RunStatus } from "@/components/run-status";
 import { QualificationResultView } from "@/components/qualification-result";
+import { saveQualification } from "@/app/actions/save-qualification";
 import type { QualificationResult } from "@/lib/schemas/qualification";
+import type { LeadInput } from "@/lib/schemas/lead";
 import type { qualifyLeadTask } from "@/trigger/qualify-lead";
 
 const backLinkClasses =
@@ -75,6 +77,24 @@ function ResultsContent({ runId, token }: { runId: string; token: string }) {
   const { run, error } = useRealtimeRun<typeof qualifyLeadTask>(runId, {
     accessToken: token,
   });
+  const savedRef = useRef(false);
+
+  useEffect(() => {
+    if (run?.isCompleted && run.output && !savedRef.current) {
+      savedRef.current = true;
+      const leadJson = sessionStorage.getItem(`lead:${runId}`);
+      if (leadJson) {
+        const leadInput: LeadInput = JSON.parse(leadJson);
+        const result = run.output as QualificationResult;
+        saveQualification(leadInput, result, runId)
+          .then(() => {
+            sessionStorage.removeItem(`lead:${runId}`);
+            sessionStorage.removeItem(`token:${runId}`);
+          })
+          .catch(console.error);
+      }
+    }
+  }, [run, runId]);
 
   if (error) {
     return (

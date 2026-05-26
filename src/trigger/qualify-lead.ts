@@ -12,9 +12,8 @@ export const qualifyLeadTask = task({
     logger.info("Qualifying lead", { companyName: lead.companyName });
 
     const client = getAIClient();
-
     const response = await client.messages.create({
-      model: "claude-sonnet-4-6-20250514",
+      model: "claude-sonnet-4-5-20250929",
       max_tokens: 1024,
       messages: [
         {

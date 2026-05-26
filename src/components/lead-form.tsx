@@ -65,6 +65,12 @@ export function LeadForm() {
   useEffect(() => {
     if (state?.runId && state?.publicAccessToken) {
       sessionStorage.setItem(`token:${state.runId}`, state.publicAccessToken);
+      if (state.leadInput) {
+        sessionStorage.setItem(
+          `lead:${state.runId}`,
+          JSON.stringify(state.leadInput)
+        );
+      }
       router.push(`/results/${state.runId}`);
     }
   }, [state, router]);
