@@ -94,6 +94,7 @@ Browser ← useRealtimeRun ← task completes with result
 | Timeline | select | Yes |
 | Decision Maker Role | text | Yes |
 | Pain Points | textarea | Yes |
+| Business Impact | textarea | No |
 | Current Solution | textarea | No |
 
 ## Key Conventions

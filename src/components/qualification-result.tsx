@@ -1,13 +1,68 @@
 "use client";
 
-import type { QualificationResult } from "@/lib/schemas/qualification";
+import type { QualificationResult, ScoreBreakdown } from "@/lib/schemas/qualification";
 import { ScoreGauge } from "./score-gauge";
+
+const DIMENSION_META: {
+  key: keyof ScoreBreakdown;
+  label: string;
+  max: number;
+}[] = [
+  { key: "financialImpact", label: "Financial Impact", max: 30 },
+  { key: "painSeverity", label: "Pain Severity", max: 25 },
+  { key: "buyingAuthorityTimeline", label: "Authority & Timeline", max: 20 },
+  { key: "solutionReadiness", label: "Solution Readiness", max: 15 },
+  { key: "organizationalSignal", label: "Org Signal", max: 10 },
+];
+
+function barColor(score: number, max: number) {
+  const pct = score / max;
+  if (pct >= 0.7) return "bg-success";
+  if (pct >= 0.4) return "bg-tier-warm";
+  return "bg-error";
+}
+
+function ScoreBreakdownBars({ breakdown }: { breakdown: ScoreBreakdown }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {DIMENSION_META.map(({ key, label, max }) => {
+        const value = breakdown[key];
+        const pct = (value / max) * 100;
+        return (
+          <div key={key}>
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-text-secondary font-mono">
+                {label}
+              </span>
+              <span className="text-xs text-text-muted font-mono tabular-nums">
+                {value}/{max}
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-border overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-700 ease-out ${barColor(value, max)}`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export function QualificationResultView({
   result,
 }: {
   result: QualificationResult;
 }) {
+  const hasBreakdown = result.scoreBreakdown != null;
+  const hasValueEstimate =
+    result.estimatedAnnualValue != null &&
+    result.estimatedAnnualValue !== "";
+  const hasPainAssessment =
+    result.painAssessment != null && result.painAssessment !== "";
+
   return (
     <div className="flex flex-col gap-10 w-full max-w-2xl mx-auto">
       <div className="animate-fade-in-up flex justify-center pt-4">
@@ -23,6 +78,34 @@ export function QualificationResultView({
         </p>
       </div>
 
+      {(hasValueEstimate || hasPainAssessment) && (
+        <div
+          className="animate-fade-in-up rounded-xl border border-accent/30 bg-accent/[0.04] p-6"
+          style={{ animationDelay: "150ms" }}
+        >
+          {hasValueEstimate && (
+            <div className="mb-3">
+              <h3 className="text-[10px] font-medium uppercase tracking-[0.15em] text-accent font-mono mb-1">
+                Estimated Annual Value
+              </h3>
+              <p className="text-xl font-semibold text-text-primary">
+                {result.estimatedAnnualValue}
+              </p>
+            </div>
+          )}
+          {hasPainAssessment && (
+            <div>
+              <h3 className="text-[10px] font-medium uppercase tracking-[0.15em] text-text-muted font-mono mb-1">
+                Pain Assessment
+              </h3>
+              <p className="text-sm text-text-secondary leading-relaxed">
+                {result.painAssessment}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
       <div
         className="animate-fade-in-up rounded-xl border border-border bg-surface p-6"
         style={{ animationDelay: "200ms" }}
@@ -34,6 +117,18 @@ export function QualificationResultView({
           {result.reasoning}
         </p>
       </div>
+
+      {hasBreakdown && (
+        <div
+          className="animate-fade-in-up rounded-xl border border-border bg-surface p-6"
+          style={{ animationDelay: "250ms" }}
+        >
+          <h3 className="text-[10px] font-medium uppercase tracking-[0.15em] text-text-muted font-mono mb-4">
+            Score Breakdown
+          </h3>
+          <ScoreBreakdownBars breakdown={result.scoreBreakdown} />
+        </div>
+      )}
 
       <div
         className="animate-fade-in-up grid grid-cols-1 md:grid-cols-2 gap-4"

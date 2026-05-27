@@ -158,10 +158,25 @@ export function LeadForm() {
               id="painPoints"
               name="painPoints"
               rows={3}
-              placeholder="What challenges is the company facing?"
+              placeholder="What specific problem needs solving? What happens if it's not solved?"
               className={`${inputClasses} resize-none`}
             />
             <FieldError errors={state?.fieldErrors?.painPoints} />
+          </div>
+          <div>
+            <label htmlFor="businessImpact" className={labelClasses}>
+              Business Impact{" "}
+              <span className="normal-case tracking-normal text-text-muted/50">
+                — optional
+              </span>
+            </label>
+            <textarea
+              id="businessImpact"
+              name="businessImpact"
+              rows={2}
+              placeholder="What is this problem costing you? (e.g., $50k/month in manual labor, 30% customer churn)"
+              className={`${inputClasses} resize-none`}
+            />
           </div>
           <div>
             <label htmlFor="currentSolution" className={labelClasses}>

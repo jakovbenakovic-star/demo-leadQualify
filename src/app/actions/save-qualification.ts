@@ -38,6 +38,7 @@ export async function saveQualification(
     decision_maker_role: leadInput.decisionMakerRole,
     pain_points: leadInput.painPoints,
     current_solution: leadInput.currentSolution ?? "",
+    business_impact: leadInput.businessImpact ?? "",
     score: result.score,
     tier: result.tier,
     summary: result.summary,
@@ -45,6 +46,9 @@ export async function saveQualification(
     strengths: result.strengths,
     concerns: result.concerns,
     next_steps: result.nextSteps,
+    estimated_annual_value: result.estimatedAnnualValue,
+    pain_assessment: result.painAssessment,
+    score_breakdown: result.scoreBreakdown,
     run_id: runId,
   });
 

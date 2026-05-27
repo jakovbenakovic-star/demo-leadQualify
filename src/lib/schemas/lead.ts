@@ -42,6 +42,7 @@ export const leadSchema = z.object({
   timeline: z.enum(TIMELINES),
   decisionMakerRole: z.string().min(1, "Decision maker role is required"),
   painPoints: z.string().min(1, "Pain points are required"),
+  businessImpact: z.string().optional().default(""),
   currentSolution: z.string().optional().default(""),
 });
 
